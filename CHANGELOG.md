@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.1
+
+- New icon: the suite's colour icons, Mantainance in grey and sage green.
+
 ## 1.0
 
 - First release: Monitor (CPU, memory, cores, GPU, top apps), Network (live traffic, speed test, connection, apps on the network), Cleaner and Uninstaller, in a window with sidebar, toolbar and bottom bar.

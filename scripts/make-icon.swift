@@ -58,10 +58,14 @@ func draw(_ px: Int) -> Data {
         ctx.restoreGState()
     }
 
-    // Base: matte graphite, lighter at the top.
+    // Base: the app colour, lighter at the top.
     ctx.saveGState()
     ctx.addPath(squircle); ctx.clip()
-    ctx.drawLinearGradient(grad([c(112, 114, 121), c(86, 88, 95), c(66, 68, 74)], [0, 0.5, 1]),
+    ctx.drawLinearGradient(grad([c(224, 227, 232), c(207, 214, 217), c(194, 202, 206)], [0, 0.5, 1]),
+                           start: CGPoint(x: 0, y: rect.maxY), end: CGPoint(x: 0, y: rect.minY), options: [])
+    // Right half sage green: the icon is split down the middle.
+    ctx.clip(to: CGRect(x: rect.midX, y: rect.minY, width: rect.width / 2, height: rect.height))
+    ctx.drawLinearGradient(grad([c(160, 200, 182), c(140, 184, 167), c(121, 170, 151)], [0, 0.5, 1]),
                            start: CGPoint(x: 0, y: rect.maxY), end: CGPoint(x: 0, y: rect.minY), options: [])
     ctx.restoreGState()
 
@@ -74,7 +78,7 @@ func draw(_ px: Int) -> Data {
         let box = path.boundingBoxOfPath
         for (off, blur, a) in [(0.16, 0.22, shadowAlpha), (0.5, 1.0, shadowAlpha * 0.65)] as [(CGFloat, CGFloat, CGFloat)] {
             ctx.saveGState()
-            ctx.setShadow(offset: CGSize(width: 0, height: -u * off), blur: u * blur, color: c(20, 20, 26, a))
+            ctx.setShadow(offset: CGSize(width: 0, height: -u * off), blur: u * blur, color: c(20, 20, 26, a * 0.55))
             ctx.addPath(path); ctx.setFillColor(bottom); ctx.fillPath()
             ctx.restoreGState()
         }
@@ -141,9 +145,9 @@ func draw(_ px: Int) -> Data {
 
     let hub = CGPath(ellipseIn: CGRect(x: C.x - 0.85 * u, y: C.y - 0.85 * u, width: 1.7 * u, height: 1.7 * u), transform: nil)
 
-    let gray = (c(206, 204, 200), c(176, 174, 171))
-    let white = (c(250, 249, 247), c(222, 219, 216))
-    let dim = (c(150, 152, 158), c(122, 124, 130))
+    let gray = (c(255, 255, 255, 0.36), c(255, 255, 255, 0.29))
+    let white = (c(255, 255, 255, 0.60), c(255, 255, 255, 0.50))
+    let dim = (c(255, 255, 255, 0.17), c(255, 255, 255, 0.13))
     material(ringShape, top: gray.0, bottom: gray.1, shadowAlpha: 0.38)
     material(tickShape, top: dim.0, bottom: dim.1, shadowAlpha: 0.2)
     material(wrench, top: white.0, bottom: white.1, shadowAlpha: 0.45)

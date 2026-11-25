@@ -30,6 +30,10 @@
 	<string>Mantainance looks for old screenshots on the Desktop when you scan for junk.</string>
 	<key>NSHighResolutionCapable</key>
 	<true/>
+	<key>NSLocationUsageDescription</key>
+	<string>Mantainance shows the name of the Wi-Fi network you are connected to. macOS treats it as location data; your location is never read.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Mantainance shows the name of the Wi-Fi network you are connected to. macOS treats it as location data; your location is never read.</string>
 	<key>NSPrincipalClass</key>
 	<string>NSApplication</string>
 </dict>

@@ -21,6 +21,8 @@ struct MantainanceApp: App {
                 .environmentObject(JunkCleaner.shared)
                 .environmentObject(AppUninstaller.shared)
                 .environmentObject(AppCatalog.shared)
+                // Niente barre di scorrimento: con «Mostra sempre» toglievano spazio e gli elenchi cambiavano larghezza.
+                .scrollIndicators(.never)
         }
         .defaultSize(width: 980, height: 660)
         .windowResizability(.contentMinSize)

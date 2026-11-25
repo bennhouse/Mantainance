@@ -120,9 +120,12 @@ final class LiveStats {
         didSet {
             guard section != oldValue else { return }
             if section == .network { refreshInterfaces() }
-            tick()
+            syncTimer()
         }
     }
+
+    /// Le sezioni che mostrano le letture. Nelle altre non si legge nulla (non si vede, non si aggiorna).
+    private var sectionShowsStats: Bool { section == .monitor || section == .network }
 
     @ObservationIgnored private let queue = DispatchQueue(label: "local.mantainance.sampler", qos: .utility)
     @ObservationIgnored private let systemSampler = SystemSampler()
@@ -147,9 +150,10 @@ final class LiveStats {
         syncTimer()
     }
 
-    /// Il timer gira solo se la finestra si vede e l'utente non ha messo in pausa.
+    /// Il timer gira solo se la finestra si vede, mostra il Monitor o la Rete, e l'utente non ha
+    /// messo in pausa.
     private func syncTimer(restart: Bool = false) {
-        let shouldRun = started && windowVisible && !paused
+        let shouldRun = started && windowVisible && !paused && sectionShowsStats
         if !shouldRun || restart {
             timer?.invalidate()
             timer = nil
@@ -178,7 +182,7 @@ final class LiveStats {
 
     /// Una lettura (vedi la descrizione della classe per cosa si legge e quando).
     func tick() {
-        guard started, windowVisible, !paused, !busy else { return }
+        guard started, windowVisible, !paused, sectionShowsStats, !busy else { return }
         busy = true
         tickCount += 1
         let monitorOpen = section == .monitor

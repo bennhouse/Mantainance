@@ -68,6 +68,9 @@ struct ContentView: View {
             stats.section = section
             stats.start()
             refreshDiskAccess()
+            // Location (for the Wi-Fi name) came after the welcome screen was already seen:
+            // asked once at launch, like the other permissions on the first launch.
+            if !showWelcome, WiFiName.shared.state == .notAsked { WiFiName.shared.request() }
         }
         // Al ritorno da Impostazioni di Sistema l'accesso al disco può essere cambiato.
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
@@ -232,11 +235,7 @@ struct SidebarRow: View {
                 .font(.system(size: 15, weight: .medium))
                 .frame(width: 22)
             VStack(alignment: .leading, spacing: 2) {
-                HStack(spacing: 6) {
-                    Text(section.title).font(.headline).lineLimit(1)
-                    Spacer(minLength: 4)
-                    SectionBadge(section: section)
-                }
+                Text(section.title).font(.headline).lineLimit(1)
                 Text(section.subtitle).font(.caption).tone(.secondary).lineLimit(1)
             }
         }
@@ -244,39 +243,6 @@ struct SidebarRow: View {
     }
 }
 
-/// Piccolo valore accanto a ogni sezione: lo stato a colpo d'occhio. Vista a sé, così a ogni
-/// lettura si ridisegna solo questa etichetta e non la barra laterale intera.
-private struct SectionBadge: View {
-    let section: Section
-    @EnvironmentObject var cleaner: JunkCleaner
-    @EnvironmentObject var catalog: AppCatalog
-    @ObservedObject private var speedTest = SpeedTest.shared
-    private var stats: LiveStats { .shared }
-
-    var body: some View {
-        if let text {
-            Text(text).font(.caption2).monospacedDigit().tone(.secondary)
-                .padding(.horizontal, 5).padding(.vertical, 1)
-                .background(Capsule().fill(Color.primary.opacity(0.07)))
-                .lineLimit(1).fixedSize()
-        }
-    }
-
-    private var text: String? {
-        switch section {
-        case .monitor: return stats.cpu.map { Format.percent($0) }
-        case .network: return speedTest.isRunning ? "Testing" : stats.network.downBytesPerSec.map { "↓ " + Format.rate($0) }
-        case .cleaner:
-            switch cleaner.phase {
-            case .results where !cleaner.items.isEmpty: return Format.size(cleaner.selectedSize)
-            case .scanning: return "Scanning"
-            default: return nil
-            }
-        case .uninstaller: return catalog.entries.isEmpty ? nil : "\(catalog.entries.count) apps"
-        case .cleanLock: return nil
-        }
-    }
-}
 
 // MARK: - Barra in basso
 
@@ -380,7 +346,9 @@ private struct FooterStatus: View {
             // Sempre il numero delle app e il loro peso totale; poi lo stato dell'app scelta.
             let apps = catalog.summary
             switch uninstaller.phase {
-            case .empty: return apps
+            case .empty:
+                guard let r = uninstaller.lastRemoval else { return apps }
+                return apps + " · \(r.name) removed, freed \(Format.size(r.freed))" + (r.failed.isEmpty ? "" : ", \(r.failed.count) left in place")
             case .scanning: return apps + " · scanning \(uninstaller.target?.name ?? "")…"
             case .results: return apps + " · \(uninstaller.selectedCount) of \(uninstaller.items.count) selected (\(Format.size(uninstaller.selectedSize)))"
             case .removing: return apps + " · removing…"

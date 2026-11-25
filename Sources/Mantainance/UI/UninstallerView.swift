@@ -32,7 +32,22 @@ struct UninstallerView: View {
                     .padding(6).allowsHitTesting(false)
             }
         }
-        .onAppear { if catalog.entries.isEmpty { catalog.load() } }
+        .onAppear {
+            if catalog.entries.isEmpty { catalog.load() }
+            finishRemovalIfDone()   // a removal that ended while another section was showing
+        }
+        .onChange(of: uninstaller.phase) { finishRemovalIfDone() }
+    }
+
+    /// A finished removal: no "Done" screen. The app leaves the list with an animation and the
+    /// view goes straight back to "no app selected".
+    private func finishRemovalIfDone() {
+        guard case .done = uninstaller.phase else { return }
+        let url = uninstaller.target?.url
+        withAnimation(.smooth(duration: 0.4)) {
+            if let url, !FileManager.default.fileExists(atPath: url.path) { catalog.remove(appURL: url) }
+            uninstaller.finishRemoval()
+        }
     }
 
     // MARK: Elenco delle app
@@ -59,10 +74,13 @@ struct UninstallerView: View {
                 ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
                 ScrollView {
-                    LazyVStack(spacing: 2) {
+                    // VStack, not Lazy: removal transitions run reliably (about 100 rows at most).
+                    VStack(spacing: 2) {
                         ForEach(catalog.sorted(matching: query)) { entry in
                             AppRow(entry: entry, selected: uninstaller.target?.url == entry.app.url.standardizedFileURL)
                                 .contentShape(Rectangle())
+                                .transition(.asymmetric(insertion: .opacity,
+                                                        removal: .opacity.combined(with: .scale(scale: 0.92, anchor: .leading))))
                                 .onTapGesture { expandedGroups = []; uninstaller.select(appURL: entry.app.url) }
                                 .contextMenu {
                                     Button("Show in Finder") { NSWorkspace.shared.activateFileViewerSelecting([entry.app.url]) }
@@ -71,7 +89,7 @@ struct UninstallerView: View {
                     }
                     .padding(.horizontal, 8).padding(.bottom, 8)
                 }
-                .scrollIndicators(.automatic)
+                .scrollIndicators(.never)
             }
         }
     }
@@ -84,7 +102,14 @@ struct UninstallerView: View {
             EmptyState(symbol: "xmark.bin", title: "Uninstall an App",
                        message: uninstaller.refusal?.message
                            ?? "Pick an app on the left, or drop one here. Mantainance finds its caches, preferences, containers, logs and helpers, and you choose what goes to the Trash.") {
-                Button { chooseApp() } label: { Label("Choose App…", systemImage: "folder") }
+                VStack(spacing: 10) {
+                    Button { chooseApp() } label: { Label("Choose App…", systemImage: "folder") }
+                    if let r = uninstaller.lastRemoval, !r.failed.isEmpty {
+                        Text("\(r.failed.count) item\(r.failed.count == 1 ? "" : "s") of \(r.name) stayed in place: \(r.failed.prefix(3).map(\.name).joined(separator: ", "))\(r.failed.count > 3 ? "…" : ""). Files in Containers may need Full Disk Access.")
+                            .font(.caption).tone(.secondary).multilineTextAlignment(.center)
+                            .frame(maxWidth: 380).fixedSize(horizontal: false, vertical: true)
+                    }
+                }
             }
         case .scanning:
             VStack(spacing: 14) {
@@ -101,14 +126,8 @@ struct UninstallerView: View {
                 Text("Moving to the Trash…").tone(.secondary)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-        case let .done(freed, failed):
-            EmptyState(symbol: failed.isEmpty ? "checkmark.circle" : "exclamationmark.triangle",
-                       title: "\(uninstaller.target?.name ?? "App") Removed · \(Format.size(freed))",
-                       message: failed.isEmpty
-                           ? "Everything went to the Trash and can be recovered from there."
-                           : "\(failed.count) item\(failed.count == 1 ? "" : "s") stayed in place: \(failed.prefix(3).map(\.name).joined(separator: ", "))\(failed.count > 3 ? "…" : ""). Files in Containers may need Full Disk Access.") {
-                Button("Done") { uninstaller.reset(); catalog.load() }
-            }
+        case .done:
+            Color.clear   // only for a moment: the view goes back to the empty state at once
         }
     }
 

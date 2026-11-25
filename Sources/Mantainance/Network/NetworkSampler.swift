@@ -29,6 +29,8 @@ struct NetworkInterfaceInfo: Equatable, Identifiable {
     let displayName: String
     let addresses: [String]
     let isPrimary: Bool
+    /// Wi-Fi only: the network joined (nil inside: the name can't be read without Location).
+    var wifi: String?? = nil
     var id: String { bsdName }
 }
 
@@ -165,6 +167,7 @@ final class NetworkSampler {
             names[bsd] = display
         }
         let primaries = Set(primaryInterfaces())
+        let wifi = WiFiName.networks()
         var first: UnsafeMutablePointer<ifaddrs>?
         guard getifaddrs(&first) == 0 else { return [] }
         defer { freeifaddrs(first) }
@@ -192,7 +195,7 @@ final class NetworkSampler {
         }.map { bsd in
             let list = addresses[bsd, default: []].sorted { ($0.contains(":") ? 1 : 0) < ($1.contains(":") ? 1 : 0) }
             return NetworkInterfaceInfo(bsdName: bsd, displayName: names[bsd] ?? bsd, addresses: list,
-                                        isPrimary: primaries.contains(bsd))
+                                        isPrimary: primaries.contains(bsd), wifi: wifi[bsd])
         }
     }
 }

@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+- Uninstaller: no "Done" screen after removing an app. The app leaves the list with an animation and the view goes back to "Uninstall an App"; what was freed shows in the status bar.
+- No scroll bars in lists.
+- Icon all sage green (the gauge and wrench unchanged).
+- No more live values next to the sections in the sidebar; Monitor and Network stop reading as soon as another section is shown.
+- Network › Connection shows the name of the Wi-Fi network. macOS treats it as location data, so Mantainance asks for Location (once, at launch, and in the permissions window).
+- Uninstaller: the "Select all" box is the same checkbox as the items below it.
+
 ## 1.0.1
 
 - New icon: the suite's colour icons, Mantainance in grey and sage green.

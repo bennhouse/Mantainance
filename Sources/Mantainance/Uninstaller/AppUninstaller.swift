@@ -89,6 +89,9 @@ final class AppUninstaller: ObservableObject {
     /// The app the last selection turned down, so the view can say why.
     @Published private(set) var refusal: UninstallerSupport.RefusedApp?
     @Published var items: [Leftover] = []
+    /// The last finished removal, for the status bar once the view is back to "no app selected".
+    struct Removal: Equatable { let name: String; let freed: Int64; let failed: [Leftover] }
+    @Published private(set) var lastRemoval: Removal?
     private var allowedRemovalPaths = Set<String>()
     private var targetSelection: UninstallerSupport.Selection?
     private var scanCancellation: UninstallerSupport.ScanCancellation?
@@ -138,6 +141,7 @@ final class AppUninstaller: ObservableObject {
             return false
         }
         refusal = nil
+        lastRemoval = nil
         let bundleID = selection.bundleID
         let selectedURL = selection.url
         let icon = NSWorkspace.shared.icon(forFile: appURL.path)
@@ -239,6 +243,13 @@ final class AppUninstaller: ObservableObject {
         items = []
         allowedRemovalPaths = []
         phase = .empty
+    }
+
+    /// After a removal: remember what it did, then go straight back to "no app selected".
+    func finishRemoval() {
+        guard case let .done(freed, failed) = phase else { return }
+        lastRemoval = Removal(name: target?.name ?? "App", freed: freed, failed: failed)
+        reset()
     }
 
     // MARK: - Removal

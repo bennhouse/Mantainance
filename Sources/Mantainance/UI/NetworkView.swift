@@ -109,6 +109,7 @@ private struct SpeedTestCard: View {
 
 private struct ConnectionCard: View {
     private var stats: LiveStats { .shared }
+    @ObservedObject private var wifiName = WiFiName.shared
 
     var body: some View {
         Card("Connection", symbol: "point.3.connected.trianglepath.dotted",
@@ -127,6 +128,24 @@ private struct ConnectionCard: View {
                                 .padding(.horizontal, 5).padding(.vertical, 1)
                                 .tone(.secondary)
                                 .background(Capsule().fill(Color.primary.opacity(0.07)))
+                        }
+                    }
+                    if let network = i.wifi {
+                        if let network {
+                            HStack(spacing: 5) {
+                                Image(systemName: "wifi").font(.caption)
+                                Text(network).font(.callout).textSelection(.enabled).lineLimit(1)
+                            }
+                            .tone(.primary)
+                        } else if wifiName.state != .granted {
+                            HStack(spacing: 6) {
+                                Image(systemName: "wifi").font(.caption)
+                                Text("Network name hidden by macOS").font(.caption)
+                                Button(wifiName.state == .denied ? "Open Settings" : "Show") { wifiName.request() }
+                                    .controlSize(.mini)
+                                    .help("macOS treats the Wi-Fi name as location data: allow Location for Mantainance to see it.")
+                            }
+                            .tone(.secondary)
                         }
                     }
                     ForEach(i.addresses, id: \.self) { a in

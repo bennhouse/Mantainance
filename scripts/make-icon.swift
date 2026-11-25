@@ -58,13 +58,10 @@ func draw(_ px: Int) -> Data {
         ctx.restoreGState()
     }
 
-    // Base: the app colour, lighter at the top.
+    // Base: the app colour (sage green), lighter at the top.
     ctx.saveGState()
     ctx.addPath(squircle); ctx.clip()
-    ctx.drawLinearGradient(grad([c(224, 227, 232), c(207, 214, 217), c(194, 202, 206)], [0, 0.5, 1]),
-                           start: CGPoint(x: 0, y: rect.maxY), end: CGPoint(x: 0, y: rect.minY), options: [])
-    // Right half sage green: the icon is split down the middle.
-    ctx.clip(to: CGRect(x: rect.midX, y: rect.minY, width: rect.width / 2, height: rect.height))
+    // All sage green.
     ctx.drawLinearGradient(grad([c(160, 200, 182), c(140, 184, 167), c(121, 170, 151)], [0, 0.5, 1]),
                            start: CGPoint(x: 0, y: rect.maxY), end: CGPoint(x: 0, y: rect.minY), options: [])
     ctx.restoreGState()

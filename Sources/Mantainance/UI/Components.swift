@@ -327,17 +327,30 @@ struct Banner: View {
     }
 }
 
-/// Casella a tre stati (nessuno, alcuni, tutti) per selezionare un gruppo.
-struct TriStateCheckbox: View {
+/// Casella a tre stati (nessuno, alcuni, tutti) per selezionare un gruppo: la stessa casella di
+/// sistema delle singole voci (`.toggleStyle(.checkbox)`), con in più lo stato misto.
+struct TriStateCheckbox: NSViewRepresentable {
     let state: UninstallerSupport.BulkSelection
     let action: () -> Void
-    var body: some View {
-        Button(action: action) {
-            Image(systemName: state == .all ? "checkmark.square.fill" : state == .some ? "minus.square.fill" : "square")
-                .font(.system(size: 14))
-                .tone(state == .none ? AnyShapeStyle(.secondary) : AnyShapeStyle(Color.accentColor))
-        }
-        .buttonStyle(.plain)
+
+    func makeNSView(context: Context) -> NSButton {
+        let b = NSButton(checkboxWithTitle: "", target: context.coordinator, action: #selector(Coordinator.clicked))
+        b.allowsMixedState = true
+        b.setContentHuggingPriority(.required, for: .horizontal)
+        return b
+    }
+
+    func updateNSView(_ b: NSButton, context: Context) {
+        context.coordinator.action = action
+        b.state = state == .all ? .on : state == .some ? .mixed : .off
+    }
+
+    func makeCoordinator() -> Coordinator { Coordinator(action: action) }
+
+    final class Coordinator: NSObject {
+        var action: () -> Void
+        init(action: @escaping () -> Void) { self.action = action }
+        @objc func clicked() { action() }
     }
 }
 

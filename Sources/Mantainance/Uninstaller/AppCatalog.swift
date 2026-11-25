@@ -67,6 +67,12 @@ final class AppCatalog: ObservableObject {
         }
     }
 
+    /// Drops an app that was just uninstalled (the caller animates it).
+    func remove(appURL: URL) {
+        let key = appURL.resolvingSymlinksInPath().standardizedFileURL
+        entries.removeAll { $0.app.url.resolvingSymlinksInPath().standardizedFileURL == key }
+    }
+
     func sorted(matching query: String) -> [Entry] {
         let q = query.trimmingCharacters(in: .whitespaces)
         let filtered = q.isEmpty ? entries : entries.filter {

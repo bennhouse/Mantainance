@@ -79,6 +79,7 @@ struct WelcomeView: View {
     @State private var finder = Permissions.State.notAsked
     @State private var desktop = Permissions.State.notAsked
     @State private var accessibility = Permissions.accessibility
+    @ObservedObject private var wifiName = WiFiName.shared
     @State private var asking = false
     private let timer = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
 
@@ -88,7 +89,7 @@ struct WelcomeView: View {
                 Image(nsImage: NSApp.applicationIconImage).resizable().frame(width: 48, height: 48)
                 VStack(alignment: .leading, spacing: 3) {
                     Text("Welcome to Mantainance").font(.title3.weight(.semibold))
-                    Text("Monitor and Network need nothing. Cleaner, Uninstaller and Clean Lock work better with a few permissions: allow them now, so macOS doesn't ask in the middle of a clean.")
+                    Text("Monitor needs nothing. Network, Cleaner, Uninstaller and Clean Lock work better with a few permissions: allow them now, so macOS doesn't ask in the middle of a clean.")
                         .font(.callout).tone(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -114,6 +115,10 @@ struct WelcomeView: View {
                     desktop) {
                     Task { asking = true; desktop = await offMain { Permissions.desktop(ask: true) }; asking = false }
                 }
+                Divider()
+                row("location", "Location",
+                    "Show the name of the Wi-Fi network in Network: macOS treats it as location data.",
+                    wifiName.state) { wifiName.request() }
             }
             .padding(.horizontal, 12)
             .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(.quaternary.opacity(0.5)))
@@ -141,6 +146,7 @@ struct WelcomeView: View {
 
     private var allGranted: Bool {
         disk == .granted && finder == .granted && desktop == .granted && accessibility == .granted
+            && wifiName.state == .granted
     }
 
     @ViewBuilder
@@ -163,7 +169,9 @@ struct WelcomeView: View {
                 Button("Reopen") { finish(); FullDiskAccess.relaunch() }.controlSize(.small)
             case .denied:
                 Button("Open Settings") {
-                    title == "Finder" ? Permissions.openAutomationSettings() : Permissions.openFilesSettings()
+                    if title == "Finder" { Permissions.openAutomationSettings() }
+                    else if title == "Location" { WiFiName.openSettings() }
+                    else { Permissions.openFilesSettings() }
                 }
                 .controlSize(.small)
             case .notAsked:
@@ -198,6 +206,7 @@ struct WelcomeView: View {
         asking = true
         if finder != .granted { finder = await offMain { Permissions.automation(ask: true) } }
         if desktop != .granted { desktop = await offMain { Permissions.desktop(ask: true) } }
+        if wifiName.state == .notAsked { wifiName.request() }
         asking = false
         // Le Impostazioni di Sistema per ultime: la finestra passa dietro.
         if accessibility != .granted { Permissions.requestAccessibility() }

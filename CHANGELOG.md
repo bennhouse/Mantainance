@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- New icon, redrawn with the rest of the suite from one shared design (same glass parts, light, shadows and safe area on every icon).
 - Uninstaller: no "Done" screen after removing an app. The app leaves the list with an animation and the view goes back to "Uninstall an App"; what was freed shows in the status bar.
 - No scroll bars in lists.
 - Icon all sage green (the gauge and wrench unchanged).

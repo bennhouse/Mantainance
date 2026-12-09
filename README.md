@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="Resources/icon-preview.png" width="128" alt="Mantainance icon">
+  <img src="Resources/icon-preview.png" width="128" alt="Maintenance icon">
 </p>
 
-<h1 align="center">Mantainance</h1>
+<h1 align="center">Maintenance</h1>
 
 <p align="center">
   Keep an eye on your Mac and keep it tidy:<br>
@@ -16,7 +16,7 @@
   <img src="docs/monitor-dark.png" width="700" alt="Monitor in dark mode">
 </p>
 
-Mantainance is a small native app (Swift, SwiftUI and AppKit) with the layout of Scene: a sidebar with the five sections (Uninstaller, Monitor, Network, Cleaner, Clean Lock), a toolbar with the buttons of the open section, and a bottom bar with the Mac's vital signs. Nothing is ever deleted in place: everything you remove goes to the Trash.
+Maintenance is a small native app (Swift, SwiftUI and AppKit) with the layout of Scene: a sidebar with the five sections (Uninstaller, Monitor, Network, Cleaner, Clean Lock), a toolbar with the buttons of the open section, and a bottom bar with the Mac's vital signs. Nothing is ever deleted in place: everything you remove goes to the Trash.
 
 ## Sections
 
@@ -54,7 +54,7 @@ Scans for junk and lets you review every item, with its path and size, before an
 - Pick an app (or drop one on the window) to see its files: caches, preferences, containers, saved state, logs, crash reports, plug-ins and helpers.
 - Files matched by the app's identifier start checked; files matched only by its name start unchecked.
 - If the app is open it is quit first. Everything goes to the Trash.
-- System apps, apps inside other apps and Mantainance itself are refused.
+- System apps, apps inside other apps and Maintenance itself are refused.
 
 ### Clean Lock
 
@@ -67,7 +67,7 @@ Scans for junk and lets you review every item, with its path and size, before an
 Locks the keyboard (system keys included), scrolling and trackpad gestures so you can wipe the Mac; the pointer and clicks keep working. The screen goes black, or a small indicator stays in the corner if you choose to keep the screen visible.
 
 - Unlock by pressing Escape 5 times in a row (any other key, modifiers included, starts the count again; key repeat doesn't count; a pause over 6 seconds restarts it), or by clicking Unlock.
-- Quitting Mantainance or switching user always unlocks. An unlock waits for a click in progress to be released, for at most 5 seconds.
+- Quitting Maintenance or switching user always unlocks. An unlock waits for a click in progress to be released, for at most 5 seconds.
 - Needs the Accessibility permission; without it the keyboard is never locked.
 
 ### Bottom bar
@@ -97,9 +97,9 @@ The cleaner and the uninstaller follow the rules of the tools they come from (se
 
 ## Permissions
 
-All asked together in a welcome window on first launch (reopen it from Mantainance › Permissions…):
+All asked together in a welcome window on first launch (reopen it from Maintenance › Permissions…):
 
-- **Full Disk Access** (optional): without it, app containers and device backups can't be read and are skipped. A banner in Cleaner and Uninstaller says so. macOS applies it only from the app's next launch: when it is on but not yet in effect, the banner offers to reopen Mantainance.
+- **Full Disk Access** (optional): without it, app containers and device backups can't be read and are skipped. A banner in Cleaner and Uninstaller says so. macOS applies it only from the app's next launch: when it is on but not yet in effect, the banner offers to reopen Maintenance.
 - **Automation of Finder**: asked the first time you empty the Trash or remove a file that needs an administrator password.
 - **Accessibility**: for Clean Lock, which needs it to lock and unlock the keyboard.
 
@@ -107,7 +107,7 @@ The app makes no network connections except the speed test you start.
 
 ## Install
 
-Download the DMG from the [Releases page](https://github.com/bennhouse/Mantainance/releases), open it and drag Mantainance to Applications. Mantainance is not notarized: the first time, open System Settings › Privacy & Security and click Open Anyway. Universal build (Apple Silicon and Intel), macOS 15 Sequoia or later.
+Download the DMG from the [Releases page](https://github.com/bennhouse/Maintenance/releases), open it and drag Maintenance to Applications. Maintenance is not notarized: the first time, open System Settings › Privacy & Security and click Open Anyway. Universal build (Apple Silicon and Intel), macOS 15 Sequoia or later.
 
 ## Build
 
@@ -116,19 +116,19 @@ Requires macOS 15 and Swift 6.
 ```bash
 scripts/setup-signing.sh   # once: local signing identity, keeps permissions across rebuilds
 scripts/build-app.sh       # build, sign, install in /Applications and launch
-scripts/make-dmg.sh        # universal build packed in build/Mantainance-<version>.dmg
+scripts/make-dmg.sh        # universal build packed in build/Maintenance-<version>.dmg
 ```
 
 Tests:
 
 ```bash
 swift build
-.build/debug/Mantainance --selftest [--speedtest]          # reads and scans only, removes nothing
-MANTAINANCE_FIXTURE_HOME=/tmp/mantainance-fixture .build/debug/Mantainance --fixture-test
+.build/debug/Maintenance --selftest [--speedtest]          # reads and scans only, removes nothing
+MAINTENANCE_FIXTURE_HOME=/tmp/maintenance-fixture .build/debug/Maintenance --fixture-test
 ```
 
 `--fixture-test` builds a fake home folder, Library and Trash inside the given folder and runs a real clean and a real uninstall there only. `--snapshot <folder> [--dark]` saves a picture of each section.
 
 ## Credits and license
 
-The monitoring, speed test, cleaner and uninstaller logic is adapted from [Vorssaint Utils](https://github.com/vorssaint/vorssaint-utils) by Vorssaint, licensed under the GNU GPL v3.0 or later. Mantainance is therefore released under the same license: see [LICENSE](LICENSE). It is not affiliated with Vorssaint and uses none of its name, icon or branding.
+The monitoring, speed test, cleaner and uninstaller logic is adapted from [Vorssaint Utils](https://github.com/vorssaint/vorssaint-utils) by Vorssaint, licensed under the GNU GPL v3.0 or later. Maintenance is therefore released under the same license: see [LICENSE](LICENSE). It is not affiliated with Vorssaint and uses none of its name, icon or branding.

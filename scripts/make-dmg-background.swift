@@ -2,7 +2,7 @@
 // to Applications and one line of text.
 //   swift scripts/make-dmg-background.swift <out-dir>   → background.png, background@2x.png
 // Layout (points, origin top-left) must match make-dmg.sh: window 640x400,
-// Mantainance.app centred at (170, 180), Applications at (470, 180).
+// Maintenance.app centred at (170, 180), Applications at (470, 180).
 import AppKit
 
 let W: CGFloat = 640, H: CGFloat = 400
@@ -41,7 +41,7 @@ func draw(scale: CGFloat) -> Data {
         .foregroundColor: NSColor(srgbRed: 0.35, green: 0.35, blue: 0.39, alpha: 1),
         .paragraphStyle: para,
     ]
-    ("Drag Mantainance to the Applications folder" as NSString)
+    ("Drag Maintenance to the Applications folder" as NSString)
         .draw(in: CGRect(x: 0, y: 318, width: W, height: 20), withAttributes: attrs)
     NSGraphicsContext.restoreGraphicsState()
 

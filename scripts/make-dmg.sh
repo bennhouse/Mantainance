@@ -1,14 +1,14 @@
 #!/bin/zsh
-# Builds a universal Mantainance.app and packs it into build/Mantainance-<version>.dmg: a window
-# with a background, Mantainance on the left and a shortcut to /Applications on the right.
+# Builds a universal Maintenance.app and packs it into build/Maintenance-<version>.dmg: a window
+# with a background, Maintenance on the left and a shortcut to /Applications on the right.
 # Laying out the window uses Finder (AppleScript): macOS may ask once to allow it.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
 UNIVERSAL=1 NO_INSTALL=1 scripts/build-app.sh
 VERSION=$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" Resources/Info.plist)
-DMG="build/Mantainance-$VERSION.dmg"
-VOL="Mantainance"
+DMG="build/Maintenance-$VERSION.dmg"
+VOL="Maintenance"
 
 WORK=$(mktemp -d)
 MNT=""
@@ -24,7 +24,7 @@ swiftc -O -o "$WORK/mkbg" scripts/make-dmg-background.swift
 STAGE="$WORK/stage"
 mkdir -p "$STAGE/.background"
 tiffutil -cathidpicheck "$WORK/background.png" "$WORK/background@2x.png" -out "$STAGE/.background/background.tiff" >/dev/null
-cp -R build/Mantainance.app "$STAGE/"
+cp -R build/Maintenance.app "$STAGE/"
 ln -s /Applications "$STAGE/Applications"
 cp Resources/AppIcon.icns "$STAGE/.VolumeIcon.icns"
 
@@ -45,7 +45,7 @@ tell application "Finder"
         set icon size of opts to 112
         set text size of opts to 13
         set background picture of opts to file ".background:background.tiff"
-        set position of item "Mantainance.app" of container window to {170, 180}
+        set position of item "Maintenance.app" of container window to {170, 180}
         set position of item "Applications" of container window to {470, 180}
         update without registering applications
         delay 2

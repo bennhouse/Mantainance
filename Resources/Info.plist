@@ -5,35 +5,37 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>en</string>
 	<key>CFBundleDisplayName</key>
-	<string>Mantainance</string>
+	<string>Maintenance</string>
 	<key>CFBundleExecutable</key>
-	<string>Mantainance</string>
+	<string>Maintenance</string>
 	<key>CFBundleIconFile</key>
 	<string>AppIcon</string>
 	<key>CFBundleIdentifier</key>
-	<string>local.mantainance.Mantainance</string>
+	<string>local.maintenance.Maintenance</string>
 	<key>CFBundleName</key>
-	<string>Mantainance</string>
+	<string>Maintenance</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
-	<string>1.0.1</string>
+	<string>1.1</string>
 	<key>CFBundleVersion</key>
-	<string>2</string>
+	<string>3</string>
 	<key>LSApplicationCategoryType</key>
 	<string>public.app-category.utilities</string>
 	<key>LSMinimumSystemVersion</key>
 	<string>15.0</string>
+	<key>NSHumanReadableCopyright</key>
+	<string>Copyright © 2026. Licensed under GPL-3.0-or-later.</string>
 	<key>NSAppleEventsUsageDescription</key>
-	<string>Mantainance asks Finder to empty the Trash and to move files that need your administrator password to the Trash.</string>
+	<string>Maintenance asks Finder to empty the Trash and to move files that need your administrator password to the Trash.</string>
 	<key>NSDesktopFolderUsageDescription</key>
-	<string>Mantainance looks for old screenshots on the Desktop when you scan for junk.</string>
+	<string>Maintenance looks for old screenshots on the Desktop when you scan for junk.</string>
 	<key>NSHighResolutionCapable</key>
 	<true/>
 	<key>NSLocationUsageDescription</key>
-	<string>Mantainance shows the name of the Wi-Fi network you are connected to. macOS treats it as location data; your location is never read.</string>
+	<string>Maintenance shows the name of the Wi-Fi network you are connected to. macOS treats it as location data; your location is never read.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>Mantainance shows the name of the Wi-Fi network you are connected to. macOS treats it as location data; your location is never read.</string>
+	<string>Maintenance shows the name of the Wi-Fi network you are connected to. macOS treats it as location data; your location is never read.</string>
 	<key>NSPrincipalClass</key>
 	<string>NSApplication</string>
 </dict>

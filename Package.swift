@@ -3,12 +3,12 @@
 import PackageDescription
 
 let package = Package(
-    name: "Mantainance",
+    name: "Maintenance",
     platforms: [.macOS(.v15)],
     targets: [
         .executableTarget(
-            name: "Mantainance",
-            path: "Sources/Mantainance",
+            name: "Maintenance",
+            path: "Sources/Maintenance",
             linkerSettings: [.linkedFramework("IOKit"), .linkedFramework("SystemConfiguration"),
                              .linkedFramework("Carbon")]
         )

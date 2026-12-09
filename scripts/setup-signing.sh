@@ -7,11 +7,11 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-NAME="Mantainance Local Signing"
-KC="$PWD/signing/mantainance.keychain-db"
-PASS="mantainance"
+NAME="Maintenance Local Signing"
+KC="$PWD/signing/maintenance.keychain-db"
+PASS="maintenance"
 if [[ -f "$KC" ]]; then
-    echo "signing/mantainance.keychain-db already exists."
+    echo "signing/maintenance.keychain-db already exists."
     exit 0
 fi
 mkdir -p signing

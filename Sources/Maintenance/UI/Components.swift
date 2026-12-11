@@ -7,6 +7,8 @@ enum Layout {
     static let sidebarMargin: CGFloat = 14
     static let pageMargin: CGFloat = 28
     static let sectionGap: CGFloat = 28
+    /// Between two blocks side by side in a Band: wider than sectionGap, since no rule separates them.
+    static let columnGap: CGFloat = 44
     static let bottomPad: CGFloat = 40
     static let statusBarHeight: CGFloat = 28
     static let detailMinWidth: CGFloat = 680
@@ -35,7 +37,7 @@ struct PageHeader<Trailing: View>: View {
     }
 }
 
-/// Section title directly on the page (15 pt semibold, §5, §6).
+/// Section title directly on the page (17 pt semibold).
 struct SectionHeader<Trailing: View>: View {
     let title: String
     @ViewBuilder var trailing: Trailing
@@ -48,11 +50,32 @@ struct SectionHeader<Trailing: View>: View {
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 8) {
             Text(title)
-                .font(.system(size: TypeScale.large, weight: .semibold))
+                .font(.system(size: TypeScale.popup, weight: .semibold))
                 .foregroundStyle(Color.strong)
             Spacer(minLength: 8)
             trailing
         }
+    }
+}
+
+/// One row of blocks on Monitor and Network: full width, edge to edge, alternating with the page
+/// like the rows of Tag's list (the first row and every other one after it get the faint `stripe`). The stripes alone tell the rows
+/// apart: no rules between or inside them.
+struct Band<Content: View>: View {
+    let index: Int
+    @ViewBuilder var content: Content
+
+    init(_ index: Int, @ViewBuilder content: () -> Content) {
+        self.index = index
+        self.content = content()
+    }
+
+    var body: some View {
+        content
+            .padding(.horizontal, Layout.pageMargin)
+            .padding(.vertical, 26)
+            .frame(maxWidth: .infinity, alignment: .topLeading)
+            .background(index.isMultiple(of: 2) ? Color.stripe : Color.clear)
     }
 }
 

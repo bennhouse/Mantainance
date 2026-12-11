@@ -3,30 +3,39 @@ import SwiftUI
 
 /// Each section reads only its own data and redraws independently.
 struct NetworkView: View {
+    private var stats: LiveStats { .shared }
+
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: Layout.sectionGap) {
+            VStack(alignment: .leading, spacing: 0) {
                 PageHeader("Network")
+                    .padding(.horizontal, Layout.pageMargin)
+                    .padding(.top, 22)
+                    .padding(.bottom, 22)
 
-                TrafficSection()
-
-                Hairline()
-
-                HStack(alignment: .top, spacing: Layout.sectionGap) {
-                    SpeedTestSection()
-                        .frame(maxWidth: .infinity, alignment: .topLeading)
-                    ConnectionSection()
-                        .frame(maxWidth: .infinity, alignment: .topLeading)
+                Band(0) {
+                    TrafficSection()
                 }
 
-                Hairline()
+                Band(1) {
+                    HStack(alignment: .top, spacing: Layout.columnGap) {
+                        SpeedTestSection()
+                            .frame(maxWidth: .infinity, alignment: .topLeading)
+                        ConnectionSection()
+                            .frame(maxWidth: .infinity, alignment: .topLeading)
+                    }
+                }
 
-                NetworkAppsSection()
+                Band(2) {
+                    NetworkAppsSection()
+                }
             }
-            .padding(.horizontal, Layout.pageMargin)
-            .padding(.top, 22)
             .padding(.bottom, Layout.bottomPad)
             .overlayScroller()
+            // The connection details decide the page's height: until they arrive (only if the app
+            // opens straight on Network, otherwise they're read at launch) show the page whole, not growing.
+            .opacity(stats.interfacesLoaded ? 1 : 0)
+            .animation(Motion.anim(Motion.standard), value: stats.interfacesLoaded)
         }
         .scrollIndicators(.never)
     }
@@ -101,9 +110,12 @@ private struct SpeedTestSection: View {
             HStack(spacing: 10) {
                 if speedTest.isRunning {
                     QuietButton(title: "Stop") { speedTest.cancel() }
+                        .keyboardShortcut("t")
                     Spinner(size: 12)
                 } else {
                     RaisedButton(title: "Run Test", symbol: "play.fill") { speedTest.start() }
+                        .keyboardShortcut("t")
+                        .help("Run Speed Test (⌘T)")
                 }
                 Text(phaseText)
                     .font(.system(size: TypeScale.small))
@@ -154,12 +166,15 @@ private struct ConnectionSection: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            SectionHeader("Connection") {
-                IconButton(symbol: "arrow.clockwise", size: 24, symbolSize: 11, weight: .medium,
-                           label: "Refresh connection details") {
-                    stats.refreshInterfaces()
+            // The button floats over the title row, so the title sits exactly where Speed Test's does.
+            SectionHeader("Connection")
+                .overlay(alignment: .topTrailing) {
+                    IconButton(symbol: "arrow.clockwise", size: 24, symbolSize: 11, weight: .medium,
+                               label: "Refresh connection details") {
+                        stats.refreshInterfaces()
+                    }
+                    .offset(y: -1)
                 }
-            }
             if stats.interfaces.isEmpty {
                 Text("No active connection")
                     .font(.system(size: TypeScale.body))
@@ -223,11 +238,11 @@ private struct ConnectionSection: View {
                 }
             }
             if stats.router != nil || !stats.dns.isEmpty {
-                Hairline()
                 VStack(alignment: .leading, spacing: 6) {
                     if let router = stats.router { InfoRow(label: "Router", value: router) }
                     if !stats.dns.isEmpty { InfoRow(label: "DNS", value: stats.dns.prefix(2).joined(separator: ", ")) }
                 }
+                .padding(.top, 6)
             }
         }
     }
@@ -246,7 +261,6 @@ private struct NetworkAppsSection: View {
                     .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
             } else {
                 VStack(spacing: 0) {
-                    Hairline()
                     ForEach(Array(stats.networkApps.enumerated()), id: \.element.pid) { index, row in
                         HStack(spacing: 8) {
                             Image(nsImage: ResponsibleProcess.icon(for: row.pid))

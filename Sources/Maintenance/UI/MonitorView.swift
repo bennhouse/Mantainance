@@ -6,37 +6,40 @@ import SwiftUI
 struct MonitorView: View {
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: Layout.sectionGap) {
+            VStack(alignment: .leading, spacing: 0) {
                 PageHeader("Monitor") {
                     Text(SystemSampler.cpuName)
                         .font(.system(size: TypeScale.small))
                         .foregroundStyle(Color.quiet)
                         .lineLimit(1)
                 }
+                .padding(.horizontal, Layout.pageMargin)
+                .padding(.top, 22)
+                .padding(.bottom, 22)
 
-                HStack(alignment: .top, spacing: Layout.sectionGap) {
-                    CPUSection()
-                        .frame(maxWidth: .infinity, alignment: .topLeading)
-                    CoresSection()
-                        .frame(maxWidth: .infinity, alignment: .topLeading)
+                Band(0) {
+                    HStack(alignment: .top, spacing: Layout.columnGap) {
+                        CPUSection()
+                            .frame(maxWidth: .infinity, alignment: .topLeading)
+                        CoresSection()
+                            .frame(maxWidth: .infinity, alignment: .topLeading)
+                    }
+                    .fixedSize(horizontal: false, vertical: true)
                 }
-                .fixedSize(horizontal: false, vertical: true)
 
-                Hairline()
+                Band(1) {
+                    MemorySection()
+                }
 
-                MemorySection()
-
-                Hairline()
-
-                HStack(alignment: .top, spacing: Layout.sectionGap) {
-                    TopProcesses(kind: .cpu)
-                        .frame(maxWidth: .infinity, alignment: .topLeading)
-                    TopProcesses(kind: .memory)
-                        .frame(maxWidth: .infinity, alignment: .topLeading)
+                Band(2) {
+                    HStack(alignment: .top, spacing: Layout.columnGap) {
+                        TopProcesses(kind: .cpu)
+                            .frame(maxWidth: .infinity, alignment: .topLeading)
+                        TopProcesses(kind: .memory)
+                            .frame(maxWidth: .infinity, alignment: .topLeading)
+                    }
                 }
             }
-            .padding(.horizontal, Layout.pageMargin)
-            .padding(.top, 22)
             .padding(.bottom, Layout.bottomPad)
             .overlayScroller()
         }
@@ -67,10 +70,11 @@ private struct CPUSection: View {
             )
             Sparkline(values: stats.cpuHistory.values, opacity: 0.60, label: "100%")
                 .frame(height: 68)
+            // Always one line, also before the first reading, so nothing below moves when it arrives.
             HStack {
-                if s.loadAverage.count == 3 {
-                    Text("Load \(String(format: "%.2f  %.2f  %.2f", s.loadAverage[0], s.loadAverage[1], s.loadAverage[2]))")
-                }
+                Text(s.loadAverage.count == 3
+                     ? "Load \(String(format: "%.2f  %.2f  %.2f", s.loadAverage[0], s.loadAverage[1], s.loadAverage[2]))"
+                     : "Load -")
                 Spacer()
                 if let gpu = s.gpu {
                     Text("GPU \(Format.percent(gpu))")
@@ -92,14 +96,7 @@ private struct CoresSection: View {
         let expectedCount = layout.map { $0.performance + $0.efficiency } ?? ProcessInfo.processInfo.processorCount
         let cores: [Double?] = stats.system.cores.isEmpty ? Array(repeating: nil, count: expectedCount) : stats.system.cores
         VStack(alignment: .leading, spacing: 12) {
-            SectionHeader("Cores") {
-                if let layout {
-                    Text("\(layout.performance)P - \(layout.efficiency)E")
-                        .font(.system(size: TypeScale.small))
-                        .monospacedDigit()
-                        .foregroundStyle(Color.quiet)
-                }
-            }
+            SectionHeader("Cores")
             HStack(alignment: .bottom, spacing: 6) {
                 ForEach(displayOrder(count: cores.count), id: \.self) { i in
                     let value = cores[i]
@@ -147,9 +144,7 @@ private struct MemorySection: View {
         let m = stats.system.memory
         VStack(alignment: .leading, spacing: 14) {
             SectionHeader("Memory") {
-                if let m {
-                    PressureBadge(pressure: m.pressure)
-                }
+                PressureBadge(pressure: m?.pressure ?? .unknown)
             }
             HStack(alignment: .top, spacing: 24) {
                 VStack(alignment: .leading, spacing: 3) {
@@ -161,8 +156,9 @@ private struct MemorySection: View {
                         .font(.system(size: TypeScale.body))
                         .monospacedDigit()
                         .foregroundStyle(Color.quiet)
-                    if let swap = m?.swapUsed {
-                        Text("Swap \(Format.memory(swap))")
+                    // Reserved before the first reading (m == nil) so the section keeps its height.
+                    if m == nil || m?.swapUsed != nil {
+                        Text("Swap \(m?.swapUsed.map { Format.memory($0) } ?? "-")")
                             .font(.system(size: TypeScale.small))
                             .monospacedDigit()
                             .foregroundStyle(Color.quiet)
@@ -198,6 +194,9 @@ private struct MemorySection: View {
                         }
                     }
                     .frame(width: 260, alignment: .leading)
+                } else {
+                    // Same width before the first reading, so the graph doesn't narrow when it arrives.
+                    Color.clear.frame(width: 260, height: 1)
                 }
             }
         }
@@ -255,7 +254,6 @@ struct ProcessList: View {
                     .frame(maxWidth: .infinity, minHeight: 56, alignment: .leading)
             } else {
                 VStack(spacing: 0) {
-                    Hairline()
                     ForEach(Array(rows.enumerated()), id: \.element.id) { index, row in
                         HStack(spacing: 8) {
                             Image(nsImage: ResponsibleProcess.icon(for: row.pid))

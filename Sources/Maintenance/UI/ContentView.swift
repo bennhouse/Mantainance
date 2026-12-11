@@ -214,7 +214,6 @@ private struct TopBar: View {
     @EnvironmentObject var cleaner: JunkCleaner
     @EnvironmentObject var uninstaller: AppUninstaller
     @EnvironmentObject var catalog: AppCatalog
-    @ObservedObject private var speedTest = SpeedTest.shared
 
     var body: some View {
         HStack(spacing: 4) {
@@ -229,35 +228,14 @@ private struct TopBar: View {
                     stats.paused.toggle()
                     if !stats.paused { stats.tick() }
                 }
-                IconMenu(symbol: "timer", size: 32, symbolSize: 15, weight: .medium,
-                         label: "Update every \(Int(stats.interval)) s") {
-                    ForEach([1.0, 2.0, 5.0, 10.0], id: \.self) { s in
-                        Button {
-                            stats.interval = s
-                        } label: {
-                            HStack {
-                                Text("Every \(Int(s)) Second\(s == 1 ? "" : "s")")
-                                if stats.interval == s { Image(systemName: "checkmark") }
-                            }
-                        }
-                    }
-                }
+                RefreshIntervalMenu()
                 IconButton(
                     symbol: "list.bullet.rectangle",
                     size: 32, symbolSize: 15, weight: .medium,
                     label: "Open Activity Monitor"
                 ) { openActivityMonitor() }
             case .network:
-                WorkIconButton(
-                    symbol: "speedometer",
-                    isRunning: speedTest.isRunning,
-                    size: 32, symbolSize: 15, weight: .medium,
-                    idleLabel: "Run Speed Test (⌘T)",
-                    runningLabel: "Stop Speed Test (⌘T)",
-                    start: { speedTest.start() },
-                    stop: { speedTest.cancel() }
-                )
-                .keyboardShortcut("t")
+                RefreshIntervalMenu()
                 IconButton(
                     symbol: "arrow.clockwise",
                     size: 32, symbolSize: 15, weight: .medium,
@@ -320,6 +298,27 @@ private struct TopBar: View {
     private func openActivityMonitor() {
         if let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: "com.apple.ActivityMonitor") {
             NSWorkspace.shared.openApplication(at: url, configuration: .init())
+        }
+    }
+}
+
+/// How often Monitor and Network read: the same menu in the same place on both pages.
+private struct RefreshIntervalMenu: View {
+    private var stats: LiveStats { .shared }
+
+    var body: some View {
+        IconMenu(symbol: "timer", size: 32, symbolSize: 15, weight: .medium,
+                 label: "Update every \(Int(stats.interval)) s") {
+            ForEach([1.0, 2.0, 5.0, 10.0], id: \.self) { s in
+                Button {
+                    stats.interval = s
+                } label: {
+                    HStack {
+                        Text("Every \(Int(s)) Second\(s == 1 ? "" : "s")")
+                        if stats.interval == s { Image(systemName: "checkmark") }
+                    }
+                }
+            }
         }
     }
 }

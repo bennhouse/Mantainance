@@ -94,6 +94,8 @@ final class LiveStats {
     private(set) var interfaces: [NetworkInterfaceInfo] = []
     private(set) var router: String?
     private(set) var dns: [String] = []
+    /// The interface details have been read at least once (the Network page waits for them).
+    private(set) var interfacesLoaded = false
     /// Picchi della sessione, per la sezione Rete.
     private(set) var peakDown: Double = 0
     private(set) var peakUp: Double = 0
@@ -148,6 +150,9 @@ final class LiveStats {
 
     func start() {
         started = true
+        // Read once up front (a few system calls, off the main thread), so the Network page has its
+        // connection details the first time it opens instead of growing when they arrive.
+        if !interfacesLoaded { refreshInterfaces() }
         syncTimer()
     }
 
@@ -177,6 +182,7 @@ final class LiveStats {
                 if self.interfaces != list { self.interfaces = list }
                 if self.router != router { self.router = router }
                 if self.dns != dns { self.dns = dns }
+                if !self.interfacesLoaded { self.interfacesLoaded = true }
             }
         }
     }

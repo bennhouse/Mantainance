@@ -1,7 +1,13 @@
 # Changelog
 
-## Unreleased
+## 1.1
 
+- Monitor and Network: each row of graphs is a full-width band, alternating dark and light like the rows of a list, with larger section titles and no rules, so every graph reads as its own block.
+- Monitor › Cores: no "4P - 4E" above the graph.
+- Network: the speed test is no longer in the top bar (Run Test on the page, ⌘T); the top bar has the same refresh-interval menu as Monitor, in the same place.
+- Cleaner: each category's description is always shown, not only on hover.
+- Monitor and Network no longer jump down a moment after opening: space for the first readings is kept from the start, and connection details are read at launch.
+- Search fields, menus and other raised controls with a lighter edge and a softer shadow, as in the rest of the suite.
 - New icon, redrawn with the rest of the suite from one shared design (same glass parts, light, shadows and safe area on every icon).
 - Uninstaller: no "Done" screen after removing an app. The app leaves the list with an animation and the view goes back to "Uninstall an App"; what was freed shows in the status bar.
 - No scroll bars in lists.

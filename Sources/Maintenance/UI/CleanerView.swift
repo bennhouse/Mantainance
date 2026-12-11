@@ -264,14 +264,12 @@ private struct CategorySection: View {
                                 .monospacedDigit()
                                 .foregroundStyle(Color.soft)
                         }
-                        if isOpen || headerHover || !expandable {
-                            Text(category.caption)
-                                .font(.system(size: TypeScale.small))
-                                .foregroundStyle(Color.quiet)
-                                .lineLimit(2)
-                                .fixedSize(horizontal: false, vertical: true)
-                                .padding(.leading, expandable ? 19 : 0)
-                        }
+                        Text(category.caption)
+                            .font(.system(size: TypeScale.small))
+                            .foregroundStyle(Color.quiet)
+                            .lineLimit(2)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .padding(.leading, expandable ? 19 : 0)
                     }
                     .contentShape(Rectangle())
                 }

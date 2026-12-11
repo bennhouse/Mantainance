@@ -29,6 +29,10 @@ extension Color {
     /// Raised controls (buttons, search field, active segment): lighter still, with edge and soft shadow.
     static let raised = Color.adaptive(light: .white, dark: NSColor(white: 0.27, alpha: 1))
     static let shadow = Color.adaptive(light: NSColor(white: 0, alpha: 0.08), dark: NSColor(white: 0, alpha: 0.40))
+    /// Edge and shadow of raised controls (fields, menus, buttons): softer than `edge`/`shadow`,
+    /// which stay for sheets, panels and images (Reeder §2, §3).
+    static let raisedEdge = Color.adaptive(light: NSColor(white: 0, alpha: 0.08), dark: NSColor(white: 1, alpha: 0.07))
+    static let raisedShadow = Color.adaptive(light: NSColor(white: 0, alpha: 0.06), dark: NSColor(white: 0, alpha: 0.25))
 
     static func adaptive(light: NSColor, dark: NSColor) -> Color {
         Color(nsColor: NSColor(name: nil) { appearance in
@@ -58,8 +62,8 @@ extension View {
     func raised<S: InsettableShape>(_ shape: S, strong: Bool = false) -> some View {
         background(
             shape.fill(Color.raised)
-                .shadow(color: Color.shadow, radius: strong ? 3 : 1.5, y: 1)
-                .overlay(shape.strokeBorder(Color.edge, lineWidth: 1))
+                .shadow(color: Color.raisedShadow, radius: strong ? 3 : 1.5, y: 1)
+                .overlay(shape.strokeBorder(Color.raisedEdge, lineWidth: 1))
         )
     }
 }
@@ -461,8 +465,8 @@ struct RaisedSegmentedControl<Option: Hashable>: View {
                         .background {
                             if active {
                                 pill.fill(Color.raised)
-                                    .shadow(color: Color.shadow, radius: 1.5, y: 1)
-                                    .overlay(pill.strokeBorder(Color.edge, lineWidth: 1))
+                                    .shadow(color: Color.raisedShadow, radius: 1.5, y: 1)
+                                    .overlay(pill.strokeBorder(Color.raisedEdge, lineWidth: 1))
                                     .matchedGeometryEffect(id: "segment", in: ns)
                             }
                         }
